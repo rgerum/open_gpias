@@ -19,21 +19,6 @@
 # You should have received a copy of the GNU General Public License
 # along with ASR-Setup. If not, see <http://www.gnu.org/licenses/>
 
-import sys
-import os
-import shlex
-
-print(os.getcwd())
-
-import mock
-MOCK_MODULES = ['imageio', 'peewee', 'PIL', 'PIL._util', 'numpy', 'qimage2ndarray', 'sip', 'PyQt4', 'PyQt4.QtGui', 'qtpy', 'qtpy.QtGui', 'qtpy.QtCore', 'qtpy.QtWidgets', 'qtawesome', 'matplotlib', 'matplotlib.backends', 'matplotlib.backends.backend_qt4agg', 'matplotlib.backends.backend_qt4', 'matplotlib.figure', 'scipy', 'scipy.signal']
-sys.modules.update((mod_name, mock.MagicMock()) for mod_name in MOCK_MODULES)
-
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-sys.path.insert(0, os.path.abspath(os.path.join("..")))
-
 # -- General configuration ------------------------------------------------
 
 # If your documentation needs a minimal Sphinx version, state it here.
@@ -82,7 +67,7 @@ release = '0.8'
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = 'en'
 
 # There are two options for replacing |today|: either, you set today to some
 # non-false value, then it is used:
@@ -126,11 +111,8 @@ todo_include_todos = False
 
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
-import sphinx_rtd_theme
-
 html_theme = "sphinx_rtd_theme"
 
-html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 #html_theme = 'alabaster'
 
 # Theme options are theme-specific and customize the look and feel of a theme

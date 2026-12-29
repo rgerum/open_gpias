@@ -26,7 +26,7 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import numpy as np
 from .detection import response_peak, stimulus_index
-from scipy.signal import butter, lfilter
+from .filtering import filter_acceleration
 import pandas as pd
 
 
@@ -222,11 +222,9 @@ class plotWidget(QtWidgets.QWidget):
 
     def rms(self, data_x, data_y, data_z):
         """ calculation of root mean square data and low pass filtering """
-        data = np.empty(shape=(data_x.__len__(), 1))
-
-        data_xf = self.butter_lowpass_filter(data_x)
-        data_yf = self.butter_lowpass_filter(data_y)
-        data_zf = self.butter_lowpass_filter(data_z)
+        data_xf, data_yf, data_zf = filter_acceleration(
+            (data_x, data_y, data_z), self.config.recordingrate
+        )
 
         data = np.sqrt((data_xf / .300) ** 2 + (data_yf / .300) ** 2 + (data_zf / .300) ** 2)
         return data
@@ -255,17 +253,3 @@ class plotWidget(QtWidgets.QWidget):
             kw = dict(xycoords='data', textcoords="axes fraction",
                       arrowprops=arrowprops, bbox=bbox_props, ha="right", va="top")
             ax.annotate(text, xy=(xmax, ymax), xytext=(0.94, 0.96), **kw)
-
-    ##########low pass filter##########
-    def butter_lowpass(self, cutoff, oder, sf):
-        N = oder
-        Fc = cutoff
-        nyq = sf / 2
-        b, a = butter(N, Fc / nyq, btype='low', analog=False)
-        return b, a
-
-    def butter_lowpass_filter(self, data):
-        b, a = self.butter_lowpass(45, 6, 10000)
-        y = lfilter(b, a, data)
-        return y
-    ###################################

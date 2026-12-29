@@ -24,6 +24,7 @@ import sys
 import time
 import numpy as np
 from .detection import response_peak, stimulus_index
+from .filtering import filter_acceleration
 from qtpy import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 from threading import Thread
@@ -362,11 +363,9 @@ class measurementGui(QtWidgets.QWidget):
 
     def rms(self, data_x, data_y, data_z):
         """ calculation of root mean square data and low pass filtering """
-        data = np.empty(shape=(data_x.__len__(), 1))
-
-        data_xf = self.butter_lowpass_filter(data_x)
-        data_yf = self.butter_lowpass_filter(data_y)
-        data_zf = self.butter_lowpass_filter(data_z)
+        data_xf, data_yf, data_zf = filter_acceleration(
+            (data_x, data_y, data_z), self.config.recordingrate
+        )
 
         sensitivity = self.config.acceleration_sensor_sensitivity_v_to_g
         data = np.sqrt((data_xf / sensitivity) ** 2 + (data_yf / sensitivity) ** 2 + (data_zf / sensitivity) ** 2)
@@ -484,20 +483,3 @@ class measurementGui(QtWidgets.QWidget):
             return False, "\n".join(errors)
         # if not, everything is fine
         return True, "Mouse %s measured by %s in state %s" % (self.textEdit_Mousname.text(), self.textEdit_Experimenter.text(), self.textEdit_status.text())
-
-
-    ##########low pass filter##########
-    def butter_lowpass(self, cutoff, oder, sf):
-        from scipy.signal import butter
-        N = oder
-        Fc = cutoff
-        nyq = sf / 2
-        b, a = butter(N, Fc / nyq, btype='low', analog=False)
-        return b, a
-
-    def butter_lowpass_filter(self, data):
-        from scipy.signal import lfilter
-        b, a = self.butter_lowpass(45, 6, 10000)
-        y = lfilter(b, a, data)
-        return y
-    ###################################

@@ -23,6 +23,7 @@ import os
 import sys
 import time
 import numpy as np
+from .detection import response_peak, stimulus_index
 from qtpy import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 from threading import Thread
@@ -342,7 +343,7 @@ class measurementGui(QtWidgets.QWidget):
     def movementCheck(self, data):
         """ check if animal has moved before noise burst """
         # data until threshold
-        val = data[:8000]
+        val = data[:stimulus_index(self.config.recordingrate)]
         if max(val) > self.config.acceleration_threshold:
             return False
         else:
@@ -355,7 +356,7 @@ class measurementGui(QtWidgets.QWidget):
         # calculation of maximum only if trial is valid
         if self.movementCheck(data):
             # searching for maximum after stimulus
-            return max(data[800:])
+            return response_peak(data, self.config.recordingrate)
         else:
             return np.NaN
 

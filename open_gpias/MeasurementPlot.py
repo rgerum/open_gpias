@@ -25,6 +25,7 @@ from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as Navigatio
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import numpy as np
+from .detection import response_peak, stimulus_index
 from scipy.signal import butter, lfilter
 import pandas as pd
 
@@ -192,7 +193,8 @@ class plotWidget(QtWidgets.QWidget):
             ax.axhline(y=self.config.acceleration_threshold, xmax=0.84210526315, xmin=0, color='k', label='movement threshold')
 
             # arrow pointing at the maximum
-            self.annot_max(self.t[8000:], self.data_filt[8000:], ax=None)
+            start = stimulus_index(self.config.recordingrate)
+            self.annot_max(self.t[start:], self.data_filt[start:], ax=None)
 
         ax.grid(True)
         # limitation of Y-Axis: 1 m/s^2
@@ -214,8 +216,7 @@ class plotWidget(QtWidgets.QWidget):
         # calculation of maximum only if trial is valid
         if self.valid_trial:
             # searching for maximum after stimulus
-            data = self.data_filt[800:]
-            return max(data)
+            return response_peak(self.data_filt, self.config.recordingrate)
         else:
             return np.NaN
 
@@ -233,7 +234,7 @@ class plotWidget(QtWidgets.QWidget):
     def movementCheck(self):
         """ check if animal has moved before noise burst """
         # data until threshold
-        val = self.data_filt[:8000]
+        val = self.data_filt[:stimulus_index(self.config.recordingrate)]
         if max(val) > self.config.acceleration_threshold:
             return False
         else:

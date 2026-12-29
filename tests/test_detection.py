@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from open_gpias.detection import analyze_trial, response_peak
+from open_gpias.detection import analyze_trial, calibration_settings, response_peak
 
 
 class DetectionTest(unittest.TestCase):
@@ -42,3 +42,12 @@ class DetectionTest(unittest.TestCase):
         config.acceleration_sensor_sensitivity_v_to_g = 0.9
         _, peak = analyze_trial(axes, config)
         self.assertTrue(np.isfinite(peak))
+
+    def test_invalid_calibration_settings(self):
+        for sensitivity, threshold in [("", 0.05), (0, 0.05), ("inf", 0.05),
+                                       (0.3, "nan"), (0.3, -1)]:
+            with self.subTest(sensitivity=sensitivity, threshold=threshold):
+                config = SimpleNamespace(acceleration_sensor_sensitivity_v_to_g=sensitivity,
+                                         acceleration_threshold=threshold)
+                with self.assertRaises(ValueError):
+                    calibration_settings(config)

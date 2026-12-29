@@ -51,3 +51,8 @@ The acceleration sensors measure the response of the animal in three spatial dir
 - **acceleration sensor factors**: three factors for the different acceleration sensors (xyz). Amplitudes will be divided by this
   factor to account for different forces needed to achieve the same acceleration. 
   Example: 0.9027,1.0,3.8773. See calibration for details.
+- Enter **acceleration sensor sensitivity** in volts per g (V/g). For a sensor rated
+  at 300 mV/g, enter ``0.300`` (the default). Both the live plot and exported
+  amplitudes use this setting.
+- Set the **acceleration threshold** in g (default ``0.05``). If movement exceeds
+  this threshold before the noise burst, the recorded peak is NaN.

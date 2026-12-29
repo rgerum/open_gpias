@@ -192,7 +192,7 @@ class ConfigEditor(QtWidgets.QWidget):
                                                              "0, 0, 0", "")
         self.config.connect(self.input_acceleration_sensor_factors, "acceleration_sensor_factors")
 
-        self.input_acceleration_sensor_sensitivity = gui_helpers.addLineEdit(layout_main, "acceleration sensor sensitivity (mV/g):", "0.300")
+        self.input_acceleration_sensor_sensitivity = gui_helpers.addLineEdit(layout_main, "acceleration sensor sensitivity (V/g):", "0.300")
         self.config.connect(self.input_acceleration_sensor_sensitivity, "acceleration_sensor_sensitivity_v_to_g")
 
         self.input_acceleration_threshold = gui_helpers.addLineEdit(layout_main, "acceleration threshold (g):", "0.05")

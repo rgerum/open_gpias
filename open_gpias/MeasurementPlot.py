@@ -187,10 +187,10 @@ class plotWidget(QtWidgets.QWidget):
             self.annot_max(self.t[start:], self.data_filt[start:], ax=None)
 
         ax.grid(True)
-        # limitation of Y-Axis: 1 m/s^2
+        # limitation of Y-Axis: 1 g
         ax.set_ylim(0, 1.0)
         ax.set_xlabel('time relative to stimulation onset [ms]')
-        ax.set_ylabel('response\namplitude [m/s²]')
+        ax.set_ylabel('response\namplitude [g]')
         #ax.set_title('total acceleration')
         ax.set_xlim((0, 950))
 

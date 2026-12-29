@@ -23,7 +23,7 @@ import os
 import sys
 import time
 import numpy as np
-from .detection import analyze_trial
+from .detection import analyze_trial, calibration_settings
 from qtpy import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 from threading import Thread
@@ -206,6 +206,11 @@ class measurementGui(QtWidgets.QWidget):
         Start the stimulation and recording.
         """
         # Check the input fields
+        try:
+            calibration_settings(self.config)
+        except ValueError as error:
+            QtWidgets.QMessageBox.critical(self, 'Error', str(error))
+            return
         ok1, message1 = self.checkData()
         ok2, message2 = self.measurement_thread.protocolWidget.checkProtocol()
         ok3, message3 = self.measurement_thread.signal.checkSettings()

@@ -23,8 +23,7 @@ import os
 import sys
 import time
 import numpy as np
-from .detection import response_peak, stimulus_index
-from .filtering import filter_acceleration
+from .detection import analyze_trial
 from qtpy import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 from threading import Thread
@@ -341,44 +340,13 @@ class measurementGui(QtWidgets.QWidget):
             np.save(os.path.join(directory_backup, filename.replace("UNFINISHED_", "") + '_extracted_data.npy'),
                     data_extracted)
 
-    def movementCheck(self, data):
-        """ check if animal has moved before noise burst """
-        # data until threshold
-        val = data[:stimulus_index(self.config.recordingrate)]
-        if max(val) > self.config.acceleration_threshold:
-            return False
-        else:
-            return True
-
-    def get_max(self, data):
-        """
-        Calculation of max acceleration
-        """
-        # calculation of maximum only if trial is valid
-        if self.movementCheck(data):
-            # searching for maximum after stimulus
-            return response_peak(data, self.config.recordingrate)
-        else:
-            return np.NaN
-
-    def rms(self, data_x, data_y, data_z):
-        """ calculation of root mean square data and low pass filtering """
-        data_xf, data_yf, data_zf = filter_acceleration(
-            (data_x, data_y, data_z), self.config.recordingrate
-        )
-
-        sensitivity = self.config.acceleration_sensor_sensitivity_v_to_g
-        data = np.sqrt((data_xf / sensitivity) ** 2 + (data_yf / sensitivity) ** 2 + (data_zf / sensitivity) ** 2)
-        return data
-
     def raw_to_amplitude(self, extracted_data):
         # HINT: 6 is the index of the headerline
 
         # extract the maximal amplitude of each trial
-        for idx in range(len(extracted_data)):
-            # get the filtered rms of x, y, z
-            data = self.rms(extracted_data[idx][0], extracted_data[idx][1], extracted_data[idx][2])
-            extracted_data[idx][6][0] = self.get_max(data)
+        for trial in extracted_data:
+            _, peak = analyze_trial(trial[:3], self.config)
+            trial[6][0] = peak
 
         only_amplitude = np.zeros((len(extracted_data), 10))
         for i, item in enumerate(extracted_data):

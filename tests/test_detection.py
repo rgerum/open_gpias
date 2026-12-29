@@ -1,6 +1,9 @@
 import unittest
+from types import SimpleNamespace
 
-from open_gpias.detection import response_peak
+import numpy as np
+
+from open_gpias.detection import analyze_trial, response_peak
 
 
 class DetectionTest(unittest.TestCase):
@@ -13,3 +16,29 @@ class DetectionTest(unittest.TestCase):
                 self.assertEqual(response_peak(data, rate), 0.1)
                 data[-1] = 0.2
                 self.assertEqual(response_peak(data, rate), 0.2)
+
+    def test_configured_sensitivity_scales_trace_and_peak(self):
+        axes = np.zeros((3, 9500))
+        axes[0, 8000:] = 0.18
+        axes[2, 8000:] = 0.24
+        config = SimpleNamespace(recordingrate=10000, acceleration_threshold="0.05",
+                                 acceleration_sensor_sensitivity_v_to_g="0.6")
+        trace, peak = analyze_trial(axes, config)
+        self.assertAlmostEqual(trace[-1], 0.5, places=4)
+        self.assertEqual(peak, trace[8000:].max())
+        config.acceleration_sensor_sensitivity_v_to_g = 0.3
+        default_trace, default_peak = analyze_trial(axes, config)
+        np.testing.assert_allclose(default_trace, 2 * trace)
+        self.assertAlmostEqual(default_peak, 2 * peak)
+
+    def test_rejected_trial_retains_trace_and_returns_nan(self):
+        axes = np.zeros((3, 9500))
+        axes[1, 2000:4000] = 0.03
+        config = SimpleNamespace(recordingrate=10000, acceleration_threshold="0.05",
+                                 acceleration_sensor_sensitivity_v_to_g="0.3")
+        trace, peak = analyze_trial(axes, config)
+        self.assertTrue(np.isnan(peak))
+        self.assertTrue(np.isfinite(trace).all())
+        config.acceleration_sensor_sensitivity_v_to_g = 0.9
+        _, peak = analyze_trial(axes, config)
+        self.assertTrue(np.isfinite(peak))

@@ -25,8 +25,7 @@ from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as Navigatio
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import numpy as np
-from .detection import response_peak, stimulus_index
-from .filtering import filter_acceleration
+from .detection import analyze_trial, stimulus_index
 import pandas as pd
 
 
@@ -89,11 +88,7 @@ class plotWidget(QtWidgets.QWidget):
         # Measurement time
         self.t = np.linspace(0.0, 950.0, self.data["x"].__len__())
 
-        # variable for movement control
-        self.valid_trial = None
-
-        # data, total acceleration, low pass filtered and calibrated
-        self.data_filt = self.rms(self.data["x"], self.data["y"], self.data["z"])
+        self.data_filt, self.peak = analyze_trial(data[:3], self.config)
 
         self.plot_tr_stim_burst()
         self.plot_raw()
@@ -102,12 +97,7 @@ class plotWidget(QtWidgets.QWidget):
         self.canvas.draw()
 
     def plot(self):
-        # check if animal has moved
-        self.valid_trial = self.movementCheck()
-
-        # caption of plot window
-        # if invalid trial:
-        if not self.valid_trial:
+        if np.isnan(self.peak):
             self.figure.suptitle("Trial invalid", fontsize=50, color='r')
         # if valid trial: information about current measurement
         else:
@@ -190,7 +180,7 @@ class plotWidget(QtWidgets.QWidget):
             ax.plot(self.t, self.data_filt)
 
             # horizontal line for movement threshold
-            ax.axhline(y=self.config.acceleration_threshold, xmax=0.84210526315, xmin=0, color='k', label='movement threshold')
+            ax.axhline(y=float(self.config.acceleration_threshold), xmax=0.84210526315, xmin=0, color='k', label='movement threshold')
 
             # arrow pointing at the maximum
             start = stimulus_index(self.config.recordingrate)
@@ -210,33 +200,7 @@ class plotWidget(QtWidgets.QWidget):
         ax.legend(loc='upper left', bbox_to_anchor=(1, 1), shadow=True, ncol=1)
 
     def get_max(self):
-        """
-        Calculation of max acceleration
-        """
-        # calculation of maximum only if trial is valid
-        if self.valid_trial:
-            # searching for maximum after stimulus
-            return response_peak(self.data_filt, self.config.recordingrate)
-        else:
-            return np.NaN
-
-    def rms(self, data_x, data_y, data_z):
-        """ calculation of root mean square data and low pass filtering """
-        data_xf, data_yf, data_zf = filter_acceleration(
-            (data_x, data_y, data_z), self.config.recordingrate
-        )
-
-        data = np.sqrt((data_xf / .300) ** 2 + (data_yf / .300) ** 2 + (data_zf / .300) ** 2)
-        return data
-
-    def movementCheck(self):
-        """ check if animal has moved before noise burst """
-        # data until threshold
-        val = self.data_filt[:stimulus_index(self.config.recordingrate)]
-        if max(val) > self.config.acceleration_threshold:
-            return False
-        else:
-            return True
+        return self.peak
 
     def annot_max(self, x, y, ax=None):
         """
